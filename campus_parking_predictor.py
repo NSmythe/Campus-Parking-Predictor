@@ -1,7 +1,11 @@
 """
-COMP 365: Campus Parking Predictor — Practical Checkpoint 3
+COMP 365: Campus Parking Predictor — Final Project 
 Team: Parallel Perfection
-Members: Aniya Teasley, Brianna Williams, Daiyana Brooks, Natalia Smythe
+Members: Aniya Teasley, Brianna Williams, Daiyana Brooks, Natalia Smythe 
+
+IMPORTANT: the data is SYNTHETIC (generated from team-written rules, seed 365). Area A, B and C
+are placeholder lot names. Results show that the pipeline works; they do not measure accuracy
+on real NC A&T parking lots. 
 """
 
 from pathlib import Path
@@ -80,14 +84,14 @@ preprocessor = ColumnTransformer([
 ])
 
 models = {
-    'Majority Baseline': DummyClassifier(strategy='most_frequent'),
-    'Logistic Regression': LogisticRegression(random_state=SEED),
-    'Decision Tree (depth=5)': DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=SEED),
-    'Random Forest (n=50)': RandomForestClassifier(n_estimators=100, max_depth=5, random_state=SEED)
+    'Majority Baseline': DummyClassifier(strategy='most_frequent'), 
+    'Logistic Regression': LogisticRegression(max_iter=1000, random_state=SEED),
+    'Decision Tree': DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=SEED),
+    'Random Forest': RandomForestClassifier(n_estimators=100, max_depth=5, random_state=SEED),
 }
 
 pipelines = {}
-results_records = []
+results_records = {}
 predictions = {}
 
 print(f"\nTrain rows: {len(X_train)} | Test rows: {len(X_test)}")
@@ -102,35 +106,31 @@ for name, clf in models.items():
     pred = pipe.predict(X_test)
     predictions[name] = pred
     
-    acc = accuracy_score(y_test, pred)
-    bal_acc = balanced_accuracy_score(y_test, pred)
-    cm = confusion_matrix(y_test, pred)
-    tn, fp, fn, tp = cm.ravel()
-    
-    results_records.append({
+    tn, fp, fn, tp = confusion_matrix(y_test, pred, labels=[0, 1]).ravel()
+
+    records.append({
         'method': name,
-        'accuracy': acc,
-        'balanced_accuracy': bal_acc,
-        'TN': tn,
-        'FP': fp,
-        'FN': fn,
-        'TP': tp
-    })
+        'accuracy': accuracy_score(y_test, pred),
+        'balanced_accuracy': balanced_accuracy_score(y_test, pred),
+        'catches_full': tn / (tn + fp),
+        'catches_open': tp / (tp + fn),
+        'TN': tn, 'FP': fp, 'FN': fn, 'TP': tp,
+})
 
 results = pd.DataFrame(results_records)
-print("\n=== MULTI-MODEL BENCHMARK RESULTS ===")
-print(results.to_string(index=False))
+print("\n=== MODEL COMPARISON (same 94 held-out rows) ===")
+print(results.round(3).to_string(index=False)) 
 
 print("\n=== DECISION TREE CLASSIFICATION REPORT ===")
 print(classification_report(y_test, predictions['Decision Tree (depth=5)'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
 
 print("\n=== RANDOM FOREST CLASSIFICATION REPORT ===")
-print(classification_report(y_test, predictions['Random Forest (n=100)'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
+print(classification_report(y_test, predictions['Random Forest'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
 
 # ==============================================================================
 # 4. Live Interactive Parking Availability Inference
 # ==============================================================================
-def predict_parking_availability(lot, day, time_slot, model_name='Random Forest (n=50)'):
+def predict_parking_availability(lot, day, time_slot, model_name='Random Forest'):
     model = pipelines[model_name]
     sample = pd.DataFrame([{'parking_area': lot, 'day_of_week': day, 'time_of_day': time_slot}])
     pred = model.predict(sample)[0]
@@ -143,7 +143,7 @@ def predict_parking_availability(lot, day, time_slot, model_name='Random Forest 
     print(f"Prediction: {status} (Confidence: {conf:.1f}%)\n")
     return pred
 
-print("\n=== LIVE INFERENCE DEMONSTRATIONS ===")
+print("\n=== EXAMPLE PREDICTIONS (synthetic data, not real-time availability) ===") 
 predict_parking_availability('Area A', 'Tuesday', '10:00')  # High-traffic morning block
 predict_parking_availability('Area B', 'Monday', '08:00')   # Early morning transition
 predict_parking_availability('Area C', 'Friday', '16:00')   # Late afternoon
