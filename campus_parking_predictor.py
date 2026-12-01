@@ -83,7 +83,7 @@ models = {
     'Majority Baseline': DummyClassifier(strategy='most_frequent'),
     'Logistic Regression': LogisticRegression(random_state=SEED),
     'Decision Tree (depth=5)': DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=SEED),
-    'Random Forest (n=50)': RandomForestClassifier(n_estimators=100, max_depth=5, min_samples_leaf=3, random_state=SEED)
+    'Random Forest (n=50)': RandomForestClassifier(n_estimators=100, max_depth=5, random_state=SEED)
 }
 
 pipelines = {}
@@ -125,7 +125,7 @@ print("\n=== DECISION TREE CLASSIFICATION REPORT ===")
 print(classification_report(y_test, predictions['Decision Tree (depth=5)'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
 
 print("\n=== RANDOM FOREST CLASSIFICATION REPORT ===")
-print(classification_report(y_test, predictions['Random Forest (n=50)'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
+print(classification_report(y_test, predictions['Random Forest (n=100)'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
 
 # ==============================================================================
 # 4. Live Interactive Parking Availability Inference
