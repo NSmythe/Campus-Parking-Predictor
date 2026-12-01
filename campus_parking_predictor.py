@@ -83,7 +83,7 @@ models = {
     'Majority Baseline': DummyClassifier(strategy='most_frequent'),
     'Logistic Regression': LogisticRegression(random_state=SEED),
     'Decision Tree (depth=5)': DecisionTreeClassifier(max_depth=5, min_samples_leaf=5, random_state=SEED),
-    'Random Forest (n=50)': RandomForestClassifier(n_estimators=50, max_depth=5, min_samples_leaf=3, random_state=SEED)
+    'Random Forest (n=50)': RandomForestClassifier(n_estimators=100, max_depth=5, min_samples_leaf=3, random_state=SEED)
 }
 
 pipelines = {}
