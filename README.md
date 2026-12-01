@@ -91,10 +91,11 @@ Random Forest achieved the highest accuracy and balanced accuracy in this evalua
 
 ### Run Locally
 
-1. Install the required packages
-2. Run the Python script:
+1. Download the campus_parking_predictor.py file 
+2. Install the required packages
+3. Run the Python script:
 
-```powershell
+```
 python campus_parking_predictor.py
 ```
 
