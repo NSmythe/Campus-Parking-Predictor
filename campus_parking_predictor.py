@@ -5,7 +5,7 @@ Members: Aniya Teasley, Brianna Williams, Daiyana Brooks, Natalia Smythe
 
 IMPORTANT: the data is SYNTHETIC (generated from team-written rules, seed 365). Area A, B and C
 are placeholder lot names. Results show that the pipeline works; they do not measure accuracy
-on real NC A&T parking lots. 
+on real parking lots. 
 """
 
 from pathlib import Path
@@ -91,7 +91,7 @@ models = {
 }
 
 pipelines = {}
-results_records = {}
+results_records = [] 
 predictions = {}
 
 print(f"\nTrain rows: {len(X_train)} | Test rows: {len(X_test)}")
@@ -108,7 +108,7 @@ for name, clf in models.items():
     
     tn, fp, fn, tp = confusion_matrix(y_test, pred, labels=[0, 1]).ravel()
 
-    records.append({
+    results_records.append({
         'method': name,
         'accuracy': accuracy_score(y_test, pred),
         'balanced_accuracy': balanced_accuracy_score(y_test, pred),
@@ -122,7 +122,7 @@ print("\n=== MODEL COMPARISON (same 94 held-out rows) ===")
 print(results.round(3).to_string(index=False)) 
 
 print("\n=== DECISION TREE CLASSIFICATION REPORT ===")
-print(classification_report(y_test, predictions['Decision Tree (depth=5)'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
+print(classification_report(y_test, predictions['Decision Tree'], target_names=['No space (0)', 'Space open (1)'], zero_division=0)) 
 
 print("\n=== RANDOM FOREST CLASSIFICATION REPORT ===")
 print(classification_report(y_test, predictions['Random Forest'], target_names=['No space (0)', 'Space open (1)'], zero_division=0))
